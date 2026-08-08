@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Heri AI - Smart Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a0f;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1000px;
+            height: 100%;
+            max-height: 800px;
+            background: linear-gradient(160deg, #0d0d1a, #1a1a2e);
+            border-radius: 32px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.04);
+            position: relative;
+        }
+
+        .header {
+            padding: 18px 28px;
+            background: rgba(20, 20, 40, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .header .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header .brand .logo {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #f97316, #ec4899);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            box-shadow: 0 4px 24px rgba(249, 115, 22, 0.25);
+        }
+
+        .header .brand h1 {
+            color: #fff;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .header .brand h1 span {
+            background: linear-gradient(135deg, #f97316, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header .brand .badge {
+            font-size: 11px;
+            background: rgba(249, 115, 22, 0.12);
+            color: #f97316;
+            padding: 2px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            border: 1px solid rgba(249, 115, 22, 0.1);
+        }
+
+        .header .actions {
+            display: flex;
+            gap: 18px;
+            color: #5a6b7f;
+        }
+
+        .header .actions i {
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .header .actions i:hover {
+            color: #fff;
+        }
+
+        .status-bar {
+            padding: 5px 28px;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #4a5a6f;
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .status-bar .left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-bar .dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff96;
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+            box-shadow: 0 0 20px rgba(0, 255, 150, 0.2);
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.8); }
+        }
+
+        .status-bar .model {
+            color: #f97316;
+            font-weight: 500;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px 28px 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-height: 0;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
+
+        .msg {
+            max-width: 82%;
+            padding: 14px 20px;
+            border-radius: 20px;
+            font-size: 15px;
+            line-height: 1.7;
+            animation: fadeInMsg 0.3s ease;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #f97316, #ec4899);
+            color: #fff;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 4px 20px rgba(249, 115, 22, 0.15);
+        }
+
+        .msg.bot {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e0eaf5;
+            border-bottom-left-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .msg.bot.warning {
+            border-color: rgba(255, 50, 50, 0.3);
+            background: rgba(255, 50, 50, 0.08);
+        }
+
+        .msg .time {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.25);
+            margin-left: 14px;
+            float: right;
+            margin-top: 4px;
+        }
+
+        .msg.user .time {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .msg .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 6px 0;
+        }
+
+        .msg .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #f97316;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .msg .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .msg .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        @keyframes fadeInMsg {
+            from { opacity: 0; transform: translateY(10px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .empty-chat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            flex: 1;
+        }
+
+        .empty-chat .big-icon {
+            font-size: 72px;
+            margin-bottom: 16px;
+        }
+
+        .empty-chat h3 {
+            color: #b0c0d4;
+            font-weight: 400;
+            font-size: 22px;
+        }
+
+        .empty-chat p {
+            color: #4a5a6f;
+            font-size: 14px;
+            margin-top: 6px;
+            max-width: 400px;
+        }
+
+        .suggestion-chips {
+            padding: 4px 28px 8px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .suggestion-chips .chip {
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            color: #8a9bb5;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .suggestion-chips .chip:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border-color: rgba(249, 115, 22, 0.2);
+        }
+
+        .chat-input {
+            padding: 12px 24px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+
+        .chat-input .input-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 4px 4px 4px 20px;
+            transition: 0.3s;
+        }
+
+        .chat-input .input-wrapper:focus-within {
+            border-color: rgba(249, 115, 22, 0.3);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 30px rgba(249, 115, 22, 0.04);
+        }
+
+        .chat-input .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #e0eaf5;
+            font-size: 15px;
+            outline: none;
+            padding: 10px 0;
+            min-width: 0;
+        }
+
+        .chat-input .input-wrapper input::placeholder {
+            color: #4a5a6f;
+        }
+
+        .chat-input .input-wrapper .attach-btn {
+            color: #4a5a6f;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.2s;
+        }
+
+        .chat-input .input-wrapper .attach-btn:hover {
+            color: #8a9bb5;
+        }
+
+        .chat-input .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #f97316, #ec4899);
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 24px rgba(249, 115, 22, 0.2);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-input .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 32px rgba(249, 115, 22, 0.35);
+        }
+
+        .chat-input .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        .chat-input .send-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 0; }
+            .app-container { max-height: 100vh; border-radius: 0; height: 100vh; }
+            .header { padding: 14px 18px; }
+            .header .brand h1 { font-size: 18px; }
+            .header .brand .badge { font-size: 10px; padding: 1px 10px; }
+            .status-bar { padding: 4px 18px; font-size: 11px; }
+            .chat-messages { padding: 14px 16px 8px; }
+            .msg { max-width: 90%; font-size: 14px; padding: 12px 16px; }
+            .suggestion-chips { padding: 2px 16px 6px; gap: 6px; }
+            .suggestion-chips .chip { font-size: 11px; padding: 4px 12px; }
+            .chat-input { padding: 10px 16px 14px; }
+            .chat-input .input-wrapper { padding: 2px 2px 2px 16px; }
+            .chat-input .input-wrapper input { font-size: 14px; padding: 8px 0; }
+            .chat-input .send-btn { width: 44px; height: 44px; font-size: 16px; }
+            .empty-chat .big-icon { font-size: 48px; }
+            .empty-chat h3 { font-size: 18px; }
+        }
+
+        @media (max-width: 480px) {
+            .header { padding: 10px 14px; }
+            .header .brand .logo { width: 36px; height: 36px; font-size: 16px; }
+            .header .brand h1 { font-size: 16px; }
+            .chat-messages { padding: 10px 12px 6px; }
+            .msg { font-size: 13px; padding: 10px 14px; }
+            .suggestion-chips .chip { font-size: 10px; padding: 3px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="brand">
+                <div class="logo"><i class="fas fa-robot"></i></div>
+                <h1>Heri <span>AI</span></h1>
+                <span class="badge">v3.2</span>
+            </div>
+            <div class="actions">
+                <i class="fas fa-sync-alt" id="resetBtn" title="Reset Chat"></i>
+                <i class="fas fa-ellipsis-v" title="Menu"></i>
+            </div>
+        </div>
+
+        <div class="status-bar">
+            <div class="left">
+                <span class="dot"></span>
+                <span>Online</span>
+                <span class="model">• Heri AI 3.2</span>
+            </div>
+            <span>⚡ Siap membantu</span>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="empty-chat" id="emptyChat">
+                <div class="big-icon">🧠</div>
+                <h3>Heri AI siap membantu</h3>
+                <p>Tanyakan apa saja - dari sains, teknologi, sejarah, hingga kehidupan sehari-hari.</p>
+            </div>
+        </div>
+
+        <div class="suggestion-chips" id="suggestionChips">
+            <span class="chip" data-msg="Apa itu kecerdasan buatan?">🤖 Apa itu AI?</span>
+            <span class="chip" data-msg="Jelaskan teori relativitas Einstein">⚡ Teori Relativitas</span>
+            <span class="chip" data-msg="Bagaimana cara belajar coding efektif?">💻 Belajar Coding</span>
+            <span class="chip" data-msg="Apa penyebab perubahan iklim?">🌍 Perubahan Iklim</span>
+            <span class="chip" data-msg="Buatkan puisi tentang alam">📝 Puisi Alam</span>
+        </div>
+
+        <div class="chat-input">
+            <div class="input-wrapper">
+                <input type="text" id="messageInput" placeholder="Tanyakan apa saja..." autofocus />
+                <span class="attach-btn"><i class="fas fa-paperclip"></i></span>
+            </div>
+            <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // HERI AI - FIXED VERSION (BISA KIRIM PESAN)
+        // ============================================================
+
+        // ========== DAFTAR KATA KOTOR ==========
+        var dirtyWords = [
+            'anjing', 'babi', 'kontol', 'memek', 'jembut', 'pepek', 'toket',
+            'ngentot', 'nyepong', 'masturbasi', 'coli', 'ngocok', 'basah',
+            'bangsat', 'keparat', 'setan', 'sialan', 'brengsek', 'bajingan',
+            'cok', 'jancok', 'jancuk', 'dajjal', 'laknat', 'celaka',
+            'goblok', 'tolol', 'bodoh', 'idiot', 'bego', 'ndeso', 'kampungan',
+            'sampah', 'monyet', 'kera', 'tai', 'tinja', 'kotoran',
+            'puki', 'meki', 'titit', 'pantat', 'bokong', 'dubur',
+            'sange', 'horny', 'genit', 'lonte', 'sundal', 'pelacur',
+            'perek', 'jablay', 'murah', 'liar',
+            'fuck', 'fucking', 'shit', 'bitch', 'bastard', 'asshole',
+            'motherfucker', 'cunt', 'dick', 'pussy', 'cock', 'suck',
+            'damn', 'hell', 'crap', 'piss', 'whore', 'slut'
+        ];
+
+        // ========== DATABASE RESPONS ==========
+        var aiResponses = [
+            { keywords: ['apa itu ai', 'apa itu kecerdasan buatan', 'artificial intelligence', 'definisi ai', 'ai adalah'],
+              response: '🧠 Artificial Intelligence (AI) / Kecerdasan Buatan adalah simulasi dari kecerdasan manusia yang diprogram ke dalam mesin. AI memungkinkan mesin untuk:\n\nBerpikir - Memproses informasi seperti manusia\nBelajar - Meningkatkan kemampuan dari data\nBeradaptasi - Menyesuaikan diri dengan situasi baru\nMengambil keputusan - Membuat pilihan berdasarkan data\n\nJenis-jenis AI:\n1. Narrow AI - AI spesifik (Siri, Google Assistant, ChatGPT)\n2. General AI - AI setara manusia (masih dalam pengembangan)\n3. Super AI - AI melebihi manusia (teoritis)\n\nContoh AI dalam kehidupan sehari-hari: Rekomendasi Netflix, Google Search, mobil otonom, dan asisten virtual seperti Heri AI! 😊' },
+
+            { keywords: ['apa itu machine learning', 'machine learning', 'ml adalah'],
+              response: '📊 Machine Learning (ML) adalah cabang dari AI yang memungkinkan sistem untuk belajar dari data tanpa diprogram secara eksplisit.\n\nCara Kerja ML:\n1. Kumpulkan data\n2. Latih model dengan data\n3. Uji model\n4. Gunakan untuk prediksi\n\nJenis ML:\n- Supervised Learning - Belajar dari data berlabel\n- Unsupervised Learning - Temukan pola dari data tak berlabel\n- Reinforcement Learning - Belajar dari trial & error\n\nContoh: Netflix rekomendasi film, spam filter email, deteksi wajah, dan prediksi cuaca.' },
+
+            { keywords: ['apa itu python', 'python adalah', 'belajar python', 'python programming'],
+              response: '🐍 Python adalah bahasa pemrograman tingkat tinggi yang sangat populer karena sintaksnya yang sederhana dan mudah dibaca.\n\nKeunggulan Python:\n- Sintaks sederhana dan mudah dipelajari\n- Serbaguna - bisa untuk berbagai bidang\n- Komunitas besar dan support luas\n- Banyak library dan framework\n\nBidang Penggunaan Python:\n1. AI & Machine Learning (TensorFlow, PyTorch)\n2. Data Science (Pandas, NumPy)\n3. Web Development (Django, Flask)\n4. Otomatisasi & Scripting\n5. Pengembangan Game (Pygame)\n\nCocok untuk pemula! Python adalah bahasa yang paling direkomendasikan untuk memulai karir programming.' },
+
+            { keywords: ['apa itu javascript', 'javascript adalah', 'belajar js', 'js'],
+              response: '⚡ JavaScript adalah bahasa pemrograman yang digunakan untuk membuat website interaktif dan dinamis.\n\nFungsi JavaScript:\n- Frontend - Membuat website interaktif\n- Backend - Menggunakan Node.js\n- Mobile - React Native, Ionic\n- Game - Phaser, Three.js\n\nKenapa JavaScript Populer?\n- Bisa berjalan di browser tanpa instalasi\n- Ekosistem library yang sangat besar (React, Vue, Angular)\n- Komunitas yang aktif\n- Bisa digunakan untuk full-stack development\n\nJavaScript adalah bahasa yang WAJIB dikuasai untuk web developer!' },
+
+            { keywords: ['apa itu relativitas', 'teori relativitas', 'einstein relativitas', 'e=mc2'],
+              response: '🌌 Teori Relativitas Einstein adalah salah satu teori fisika paling penting yang mengubah pemahaman kita tentang ruang, waktu, dan gravitasi.\n\nDua Bagian Utama:\n\n1. Relativitas Khusus (1905)\n- Kecepatan cahaya adalah konstan\n- Waktu berjalan relatif - melambat saat bergerak cepat\n- Rumus terkenal: E = mc²\n\n2. Relativitas Umum (1915)\n- Gravitasi adalah kelengkungan ruang-waktu\n- Gravitasi memperlambat waktu (dilatasi waktu gravitasi)\n- Memprediksi lubang hitam dan gelombang gravitasi\n\nDampak: Teori ini menjadi dasar GPS, memahami alam semesta, dan teknologi nuklir.' },
+
+            { keywords: ['apa itu black hole', 'lubang hitam', 'blackhole'],
+              response: '🕳️ Lubang Hitam (Black Hole) adalah wilayah di ruang angkasa dengan gravitasi yang sangat kuat sehingga tidak ada yang bisa lolos, bahkan cahaya!\n\nFakta Lubang Hitam:\n- Terbentuk dari bintang masif yang runtuh\n- Memiliki event horizon - titik tanpa kembali\n- Singularitas - titik dengan massa tak hingga\n- Dapat menyatukan bintang dan materi\n\nJenis Lubang Hitam:\n1. Stellar Black Hole (3-20x massa matahari)\n2. Supermassive Black Hole (jutaan-miliaran x massa matahari)\n3. Intermediate Black Hole\n\nLubang hitam adalah objek paling ekstrem di alam semesta!' },
+
+            { keywords: ['siapa soekarno', 'bung karno', 'ir soekarno', 'presiden pertama'],
+              response: '🇮🇩 Ir. Soekarno (1901-1970) adalah Presiden pertama Republik Indonesia dan proklamator kemerdekaan.\n\nPeran Penting:\n- Membacakan Proklamasi 17 Agustus 1945\n- Menjabat sebagai Presiden (1945-1967)\n- Orator ulung dan pemikir nasionalis\n- Tokoh Gerakan Non-Blok\n\nKutipan Terkenal:\n"Beri aku 10 pemuda, maka akan kuguncangkan dunia!"\n"Jangan sekali-
